@@ -7,6 +7,7 @@
 #ifndef MHU_V3_X_PRIVATE_H
 #define MHU_V3_X_PRIVATE_H
 
+#include "mhu_compat.h"
 #include <stdint.h>
 
 /* Flag for PDBCW Interrupt Transfer Acknowledgment  */

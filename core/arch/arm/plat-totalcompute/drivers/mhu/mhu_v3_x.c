@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include "mhu_compat.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>

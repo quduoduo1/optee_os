@@ -7,6 +7,7 @@
 #ifndef MHU_H
 #define MHU_H
 
+#include "mhu_compat.h"
 #include <stddef.h>
 #include <stdint.h>
 
