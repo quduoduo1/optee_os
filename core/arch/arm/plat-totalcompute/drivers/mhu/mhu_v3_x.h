@@ -7,6 +7,7 @@
 #ifndef MHU_V3_X_H
 #define MHU_V3_X_H
 
+#include "mhu_compat.h"
 #include <stdbool.h>
 #include <stdint.h>
 

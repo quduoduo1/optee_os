@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include "mhu_compat.h"
+#include <trace.h>
+#define TC3_POLL_LIMIT 1000000U
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
-#include <drivers/arm/mhu.h>
+#include "mhu.h"
 
 #include "mhu_v3_x.h"
 
@@ -77,12 +80,20 @@ static enum mhu_error_t signal_and_wait_for_clear(
 	}
 
 	/* Wait for any pending acknowledgment from transmitter side */
-	do {
+	{
+		uint32_t polls = 0;
+		do {
 		err = mhu_v3_x_doorbell_read(dev, num_channels - 1, &read_val);
 		if (err != MHU_V_3_X_ERR_NONE) {
 			return error_mapping_to_mhu_error_t(err);
 		}
-	} while ((read_val & value) == value);
+
+			if (((read_val & value) == value) && ++polls >= TC3_POLL_LIMIT) {
+				EMSG("MHU polling timeout");
+				return MHU_ERR_GENERAL;
+			}
+		} while ((read_val & value) == value);
+	}
 
 	/* Use the last channel to notify that a transfer is ready */
 	err = mhu_v3_x_doorbell_write(dev, num_channels - 1, value);
@@ -91,12 +102,20 @@ static enum mhu_error_t signal_and_wait_for_clear(
 	}
 
 	/* Wait until receiver side acknowledges the transfer */
-	do {
+	{
+		uint32_t polls = 0;
+		do {
 		err = mhu_v3_x_doorbell_read(dev, num_channels - 1, &read_val);
 		if (err != MHU_V_3_X_ERR_NONE) {
 			return error_mapping_to_mhu_error_t(err);
 		}
-	} while ((read_val & value) == value);
+
+			if (((read_val & value) == value) && ++polls >= TC3_POLL_LIMIT) {
+				EMSG("MHU polling timeout");
+				return MHU_ERR_GENERAL;
+			}
+		} while ((read_val & value) == value);
+	}
 
 	return error_mapping_to_mhu_error_t(MHU_V_3_X_ERR_NONE);
 }
@@ -121,12 +140,20 @@ static enum mhu_error_t wait_for_signal(
 		return error_mapping_to_mhu_error_t(err);
 	}
 
-	do {
+	{
+		uint32_t polls = 0;
+		do {
 		err = mhu_v3_x_doorbell_read(dev, num_channels - 1, &read_val);
 		if (err != MHU_V_3_X_ERR_NONE) {
 			return error_mapping_to_mhu_error_t(err);
 		}
-	} while (read_val != value);
+
+			if ((read_val != value) && ++polls >= TC3_POLL_LIMIT) {
+				EMSG("MHU polling timeout");
+				return MHU_ERR_GENERAL;
+			}
+		} while (read_val != value);
+	}
 
 	return error_mapping_to_mhu_error_t(err);
 }
