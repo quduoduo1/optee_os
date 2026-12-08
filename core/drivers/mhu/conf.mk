@@ -1,0 +1,5 @@
+ifeq ($(CFG_MHU_V3_DRIVERS),y)
+ifneq ($(CFG_CORE_HAS_GENERIC_TIMER),y)
+$(error CFG_MHU_V3_DRIVERS requires CFG_CORE_HAS_GENERIC_TIMER)
+endif
+endif
