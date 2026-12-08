@@ -64,6 +64,7 @@ static enum mhu_error_t signal_and_wait_for_clear(
 	struct mhu_v3_x_dev_t *dev;
 	uint8_t num_channels;
 	uint32_t read_val;
+	uint64_t timeout = 0;
 
 	dev = (struct mhu_v3_x_dev_t *)mhu_sender_dev;
 
@@ -78,7 +79,7 @@ static enum mhu_error_t signal_and_wait_for_clear(
 	}
 
 	/* Wait for any pending acknowledgment from transmitter side */
-	uint64_t timeout = timeout_init_us(MHU_TIMEOUT_US);
+	timeout = timeout_init_us(MHU_TIMEOUT_US);
 	do {
 		err = mhu_v3_x_doorbell_read(dev, num_channels - 1, &read_val);
 		if (err != MHU_V_3_X_ERR_NONE) {
@@ -121,6 +122,7 @@ static enum mhu_error_t wait_for_signal(
 	struct mhu_v3_x_dev_t *dev;
 	uint32_t read_val;
 	uint8_t num_channels;
+	uint64_t timeout = 0;
 
 	dev = (struct mhu_v3_x_dev_t *)mhu_receiver_dev;
 
@@ -134,7 +136,7 @@ static enum mhu_error_t wait_for_signal(
 		return error_mapping_to_mhu_error_t(err);
 	}
 
-	uint64_t timeout = timeout_init_us(MHU_TIMEOUT_US);
+	timeout = timeout_init_us(MHU_TIMEOUT_US);
 	do {
 		err = mhu_v3_x_doorbell_read(dev, num_channels - 1, &read_val);
 		if (err != MHU_V_3_X_ERR_NONE) {
